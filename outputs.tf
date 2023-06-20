@@ -1,5 +1,5 @@
 output "repository_name" {
-  value = aws_ecr_repository.this.name
+  value = local.ecr_name
 }
 
 output "repository_url" {

@@ -1,12 +1,12 @@
 locals {
   ecr_name               = format("%s-%s-ecr", var.context.name_prefix, var.app_name)
-  enabled_ecr_encryption = var.ecr_encryption_type != null && var.ecr_kms_key != null ? true : false
+  enabled_ecr_encryption = var.encryption_type != null && var.kms_key != null ? true : false
 }
 
 resource "aws_ecr_repository" "this" {
   name                 = local.ecr_name
   image_tag_mutability = "MUTABLE"
-  force_delete         = var.ecr_force_delete_enabled
+  force_delete         = var.force_delete_enabled
 
   image_scanning_configuration {
     scan_on_push = var.scan_on_push
@@ -15,8 +15,8 @@ resource "aws_ecr_repository" "this" {
   dynamic "encryption_configuration" {
     for_each = local.enabled_ecr_encryption ? ["true"] : []
     content {
-      encryption_type = var.ecr_encryption_type
-      kms_key         = var.ecr_kms_key
+      encryption_type = var.encryption_type
+      kms_key         = var.kms_key
     }
   }
 
@@ -26,20 +26,20 @@ resource "aws_ecr_repository" "this" {
 }
 
 resource "aws_ecr_lifecycle_policy" "this" {
-  count      = var.ecr_image_limit > 0 ? 1 : 0
+  count      = var.image_limit > 0 ? 1 : 0
   repository = aws_ecr_repository.this.name
   policy     = jsonencode({
     rules = [
       {
         rulePriority = 1
-        description  = format("keep last %s images", var.ecr_image_limit)
+        description  = format("keep last %s images", var.image_limit)
         action       = {
           type = "expire"
         }
         selection = {
-          tagStatus   = var.ecr_expire_tag_status
-          countType   = var.ecr_expire_count_type
-          countNumber = var.ecr_image_limit
+          tagStatus   = var.expire_tag_status
+          countType   = var.expire_count_type
+          countNumber = var.image_limit
         }
       }
     ]

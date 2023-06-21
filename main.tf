@@ -1,6 +1,7 @@
 locals {
-  ecr_name               = format("%s-%s-ecr", var.context.name_prefix, var.app_name)
-  enabled_ecr_encryption = var.encryption_type != null && var.kms_key != null ? true : false
+  ecr_name           = format("%s-%s-ecr", var.context.name_prefix, var.app_name)
+  enabled_encryption = var.kms_key != null ? true : false
+  encryption_type    = local.enabled_encryption ? var.encryption_type : null
 }
 
 resource "aws_ecr_repository" "this" {
@@ -13,9 +14,9 @@ resource "aws_ecr_repository" "this" {
   }
 
   dynamic "encryption_configuration" {
-    for_each = local.enabled_ecr_encryption ? ["true"] : []
+    for_each = local.enabled_encryption ? ["true"] : []
     content {
-      encryption_type = var.encryption_type
+      encryption_type = local.encryption_type
       kms_key         = var.kms_key
     }
   }

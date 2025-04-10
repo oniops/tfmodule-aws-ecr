@@ -31,7 +31,7 @@ variable "encryption_type" {
 variable "image_limit" {
   description = "ECR docker image limit count."
   type        = number
-  default     = 15
+  default     = 7
 }
 
 variable "expire_count_type" {

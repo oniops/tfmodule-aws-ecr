@@ -4,6 +4,12 @@ variable "app_name" {
   type        = string
 }
 
+variable "ecr_name" {
+  description = "ecr image name"
+  type        = string
+  default     = null
+}
+
 variable "image_tag_mutability" {
   description = "image tag mutability"
   type        = string

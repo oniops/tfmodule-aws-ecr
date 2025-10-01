@@ -6,7 +6,7 @@ AWS ECR 컨테이너 이미지 저장소 서비스를 프로비저닝 하는 테
 
 ```
 module "myapp" {
-  source  = "git::https://code.bespinglobal.com/scm/op/tfmodule-aws-ecr.git"
+  source  = "git::https://github.com/oniops/tfmodule-aws-ec2.git?ref=v1.0.2"
 
   context = {
     project     = "demo"

@@ -9,6 +9,14 @@ resource "aws_ecr_repository" "this" {
   image_tag_mutability = var.image_tag_mutability
   force_delete         = var.force_delete_enabled
 
+  dynamic "image_tag_mutability_exclusion_filter" {
+    for_each = (var.image_tag_mutability == "IMMUTABLE_WITH_EXCLUSION" || var.image_tag_mutability == "MUTABLE_WITH_EXCLUSION") && var.image_tag_mutability_exclusion_filter != null ? var.image_tag_mutability_exclusion_filter : []
+    content {
+      filter      = image_tag_mutability_exclusion_filter.value.filter
+      filter_type = image_tag_mutability_exclusion_filter.value.filter_type
+    }
+  }
+
   image_scanning_configuration {
     scan_on_push = var.scan_on_push
   }
@@ -29,12 +37,12 @@ resource "aws_ecr_repository" "this" {
 resource "aws_ecr_lifecycle_policy" "this" {
   count      = var.image_limit > 0 ? 1 : 0
   repository = aws_ecr_repository.this.name
-  policy     = jsonencode({
+  policy = jsonencode({
     rules = [
       {
         rulePriority = 1
         description  = format("keep last %s images", var.image_limit)
-        action       = {
+        action = {
           type = "expire"
         }
         selection = {

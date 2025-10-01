@@ -16,6 +16,23 @@ variable "image_tag_mutability" {
   default     = "MUTABLE"
 }
 
+variable "image_tag_mutability_exclusion_filter" {
+  type        = list(map(string))
+  default     = null
+  description = <<EOF
+Configuration block that defines filters to specify which image tags can override the default tag mutability setting.
+Only applicable when image_tag_mutability is set to IMMUTABLE_WITH_EXCLUSION or MUTABLE_WITH_EXCLUSION
+
+[example]
+image_tag_mutability_exclusion_filter = [
+  {
+    filter      = "latest"
+    filter_type = "WILDCARD"
+  }
+]
+EOF
+}
+
 variable "scan_on_push" {
   description = "image scan on push"
   type        = bool
